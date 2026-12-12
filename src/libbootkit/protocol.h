@@ -1,6 +1,7 @@
 #ifndef protocol_H
 #define protocol_H
 
+#include <lilirecovery.h>
 #include "config.h"
 
 typedef struct {

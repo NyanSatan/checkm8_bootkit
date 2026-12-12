@@ -22,7 +22,10 @@ You can run it on iOS as well (if you are lucky)
 ## Usage
 
 ```
-➜  checkm8_bootkit git:(master) ✗ build/checkm8_bootkit
+➜  checkm8_bootkit
+checkm8_bootkit-1
+made by @nyan_satan
+
 usage: build/checkm8_bootkit VERB [args]
 
 where VERB is one of the following:
@@ -30,6 +33,8 @@ where VERB is one of the following:
         kbag <kbag>
         demote
         batch <input> <output>
+        r32 <addr>
+        w32 <addr> <val>
 
 for batch KBAG processing, you must input a JSON in the following format:
         [
@@ -67,7 +72,7 @@ Requirements:
 Then just use `make`:
 
 ```
-➜  checkm8_bootkit git:(full) ✗ make      
+➜  checkm8_bootkit git:(master) make
         building checkm8_bootkit for Mac
         building checkm8_bootkit for iOS
 %%%%% done building

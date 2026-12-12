@@ -20,6 +20,8 @@ void print_usage(const char *program_name) {
     printf("\tkbag <kbag>\n");
     printf("\tdemote\n");
     printf("\tbatch <input> <output>\n");
+    printf("\tr32 <addr>\n");
+    printf("\tw32 <addr> <val>\n");
 
     printf("\nfor batch KBAG processing, you must input a JSON in the following format:\n");
     printf("\t[\n");
@@ -67,12 +69,26 @@ static bool kbag_len_validate(size_t len, uint16_t cpid) {
     return true;
 }
 
+static int parse_numeric_arg(const char *arg, int base, uint64_t *val, uint64_t max_val) {
+    char *stop;
+    uint64_t result = strtoull(arg, &stop, base);
+    if (*stop || result > max_val) {
+        return -1;
+    }
+
+    *val = result;
+
+    return 0;
+}
+
 enum {
     VERB_NONE = -1,
     VERB_BOOT,
     VERB_KBAG,
     VERB_DEMOTE,
-    VERB_BATCH
+    VERB_BATCH,
+    VERB_READ,
+    VERB_WRITE
 };
 
 int main(int argc, char *argv[]) {
@@ -89,6 +105,7 @@ int main(int argc, char *argv[]) {
     int ret = -1;
     int verb = VERB_NONE;
     bool debug = false;
+    bool want_done = true;
 
     int fd = -1;
     int out_fd = -1;
@@ -102,6 +119,9 @@ int main(int argc, char *argv[]) {
 
     uint8_t kbag[KBAG_LEN_256] = { 0 };
     size_t kbag_len = 0;
+
+    uint64_t mem_addr = -1;
+    uint64_t mem_val = -1;
 
     irecv_client_t client = NULL;
 
@@ -167,6 +187,7 @@ int main(int argc, char *argv[]) {
 
     } else if (strcmp(argv[1], "demote") == 0) {
         verb = VERB_DEMOTE;
+
     } else if (strcmp(argv[1], "batch") == 0) {
         verb = VERB_BATCH;
 
@@ -174,7 +195,7 @@ int main(int argc, char *argv[]) {
             goto missing_arg;
         }
 
-        const char *input  = argv[2];
+        const char *input = argv[2];
 
         fd = open(input, O_RDONLY);
         if (fd < 0) {
@@ -205,6 +226,39 @@ int main(int argc, char *argv[]) {
         fd = -1;
 
         if (batch_init(batch_input_buffer, batch_input_size, &batch_ctx) != 0) {
+            goto out;
+        }
+
+    } else if (strcmp(argv[1], "r32") == 0) {
+        if (argc != 3) {
+            goto missing_arg;
+        }
+
+        verb = VERB_READ;
+        want_done = false;
+
+        const char *raw_addr = argv[2];
+        if (parse_numeric_arg(raw_addr, 16, &mem_addr, UINT32_MAX) != 0) {
+            printf("ERROR: failed to parse address\n");
+            goto out;
+        }
+
+    } else if (strcmp(argv[1], "w32") == 0) {
+        if (argc != 4) {
+            goto missing_arg;
+        }
+
+        verb = VERB_WRITE;
+
+        const char *raw_addr = argv[2];
+        if (parse_numeric_arg(raw_addr, 16, &mem_addr, UINT32_MAX) != 0) {
+            printf("ERROR: failed to parse address\n");
+            goto out;
+        }
+
+        const char *raw_val = argv[3];
+        if (parse_numeric_arg(raw_val, 16, &mem_val, UINT32_MAX) != 0) {
+            printf("ERROR: failed to parse value\n");
             goto out;
         }
     }
@@ -310,6 +364,30 @@ int main(int argc, char *argv[]) {
             }
 
             ret = 0;
+
+            break;
+        }
+
+        case VERB_READ: {
+            uint32_t result = -1;
+
+            ret = read32(client, config, mem_addr, &result);
+            if (ret != 0) {
+                goto out;
+            }
+
+            printf("\n0x%08x\n", result);
+
+            break;
+        }
+
+        case VERB_WRITE: {
+            ret = write32(client, config, mem_addr, mem_val);
+            if (ret != 0) {
+                goto out;
+            }
+
+            break;
         }
     }
 
@@ -338,7 +416,7 @@ out:
         irecv_close(client);
     }
 
-    if (ret == 0) {
+    if (want_done && ret == 0) {
         printf("DONE\n");
     }
 

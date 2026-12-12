@@ -185,6 +185,7 @@ int write32(irecv_client_t client, const rom_config_t *config, uint32_t address,
     
     trigger_command(client, NULL, 0);
 
+#if 0
     uint32_t verify = 0;
 
     if (read32(client, config, address, &verify) != 0) {
@@ -196,6 +197,7 @@ int write32(irecv_client_t client, const rom_config_t *config, uint32_t address,
         printf("re-read value doesn't match with requested one\n");
         return -1;
     }
+#endif
 
     return 0;
 }
