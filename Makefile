@@ -14,6 +14,10 @@ else
 	IOS_CFLAGS = -miphoneos-version-min=7.0
 endif
 
+ifeq ($(TAG),)
+	TAG = $(shell printf "checkm8_bootkit-private_build...%s" $(shell TZ=UTC date "+%Y-%m-%d...%H-%M-%S"))
+endif
+
 IOS_CFLAGS += -Iinclude
 IOS_IOKIT_LINK = ln -fsh $(shell xcrun --sdk macosx --show-sdk-path)/System/Library/Frameworks/IOKit.framework/Versions/Current/Headers ./include/IOKit
 
@@ -75,13 +79,13 @@ ios: $(IOS_RESULT)
 $(MAC_RESULT): $(SOURCES)
 	@echo "\tbuilding checkm8_bootkit for Mac"
 	@$(DIR_HELPER)
-	@$(MAC_CC) $(MAC_ARCH) $(MAC_CFLAGS) $(CFLAGS) $(LDFLAGS) $^ -o $@
+	@$(MAC_CC) $(MAC_ARCH) $(MAC_CFLAGS) $(CFLAGS) $(LDFLAGS) -DTAG=\"$(TAG)\" $^ -o $@
 
 $(IOS_RESULT): $(SOURCES)
 	@echo "\tbuilding checkm8_bootkit for iOS"
 	@$(DIR_HELPER)
 	@$(IOS_IOKIT_LINK)
-	@$(IOS_CC) $(IOS_ARCH) $(IOS_CFLAGS) $(CFLAGS) $(LDFLAGS) $^ -o $@
+	@$(IOS_CC) $(IOS_ARCH) $(IOS_CFLAGS) $(CFLAGS) $(LDFLAGS) -DTAG=\"$(TAG)\" $^ -o $@
 	@$(IOS_CODESIGN) -s - -f --entitlements $(IOS_ENT) $@
 
 $(BUILD_PATH)/%.o: %.c

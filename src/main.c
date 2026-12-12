@@ -76,6 +76,12 @@ enum {
 };
 
 int main(int argc, char *argv[]) {
+#ifdef TAG
+    printf(TAG "\n");
+    printf("made by @nyan_satan\n");
+    printf("\n");
+#endif
+
     if (argc < 2) {
         goto usage;
     }

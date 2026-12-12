@@ -1,4 +1,6 @@
 /static-libs
 /build
+/package
 .DS_Store
 /include/IOKit
+/.tag
