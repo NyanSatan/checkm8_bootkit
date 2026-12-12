@@ -274,6 +274,10 @@ int main(int argc, char *argv[]) {
 
     print_usb_serial(client);
 
+    if (validate_device(client) != 0) {
+        goto out;
+    }
+
     const struct irecv_device_info *info = irecv_get_device_info(client);
     const rom_config_t *config = get_config(info->cpid);
 
