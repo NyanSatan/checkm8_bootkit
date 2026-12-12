@@ -36,7 +36,7 @@ typedef struct __attribute__((packed)) {
 
 static unsigned char *construct_payload_watch(const rom_config_t *config) {
     debug("constructing payload...\n");
-    
+
     unsigned char *payload_copy = malloc(sizeof(payload_watch));
     if (!payload_copy) {
         printf("out of memory\n");
@@ -46,7 +46,7 @@ static unsigned char *construct_payload_watch(const rom_config_t *config) {
     memmove(payload_copy, &payload_watch, sizeof(payload_watch));
 
     static const uint32_t magic = 0xDEAD0001;
-    
+
     unsigned char *offset = memmem(payload_copy, sizeof(payload_watch), &magic, sizeof(magic));
     if (!offset) {
         goto improper_payload;
@@ -203,7 +203,7 @@ typedef struct __attribute__((packed)) {
 
 static unsigned char *construct_payload(const rom_config_t *config, off_t bootloader_offset, size_t bootloader_length) {
     debug("constructing payload...\n");
-    
+
     unsigned char *payload_copy = malloc(sizeof(payload));
     if (!payload_copy) {
         printf("out of memory\n");
@@ -213,7 +213,7 @@ static unsigned char *construct_payload(const rom_config_t *config, off_t bootlo
     memmove(payload_copy, &payload, sizeof(payload));
 
     static const uint32_t magic = 0xDEAD0001;
-    
+
     unsigned char *offset = memmem(payload_copy, sizeof(payload), &magic, sizeof(magic));
     if (!offset) {
         printf("improper payload\n");

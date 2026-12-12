@@ -54,7 +54,7 @@ uint8_t dummy_data[16] = { 0 };
 int send_command(irecv_client_t client, unsigned char *command, size_t length) {
     debug("sending command...\n");
 
-    /* 
+    /*
      * I stole this blindly from ipwndfu,
      * it seems to clear counters without re-entering DFU (?)
      */
@@ -74,16 +74,16 @@ int send_command(irecv_client_t client, unsigned char *command, size_t length) {
         );
     }
 
-    /* 
+    /*
      * ROM seems to advertise 50ms in status response,
      * but 1ms seems to be actually enough for us
      */
-    
+
     usleep(1 * 1000);
 
     if (send_data(client, command, length) != 0) {
         printf("failed to send command buffer\n");
-        return -1;        
+        return -1;
     }
 
     return 0;
@@ -182,7 +182,7 @@ int write32(irecv_client_t client, const rom_config_t *config, uint32_t address,
         printf("failed to send command\n");
         return -1;
     }
-    
+
     trigger_command(client, NULL, 0);
 
 #if 0

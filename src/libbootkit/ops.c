@@ -31,7 +31,7 @@ int demote_op(irecv_client_t client, const rom_config_t *config, bool demote) {
     } else {
         value |= 0x1;
     }
-    
+
     debug("new:  0x%08x\n", value);
 
     ret = write32(client, config, config->demotion_reg, value);
